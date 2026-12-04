@@ -1,0 +1,36 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: packages
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y snmpd snmp libsnmp-dev
+          sudo systemctl stop snmpd || true   # the lab runs its own snmpd inside a namespace
+          python3 -m venv .venv && .venv/bin/pip install -q pytest scapy==2.6.1
+      - name: build (release, ASan+UBSan)
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+          cmake -S . -B build-asan -DL2SW_SANITIZE=ON && cmake --build build-asan -j
+      - name: unit tests
+        run: build/unit_tests && build-asan/unit_tests
+      - name: namespace tests (release)
+        run: sudo scripts/run.sh .venv/bin/python -m pytest -v -p no:cacheprovider --l2swd build/l2swd --agentx build/l2sw-agentx tests/
+      - name: namespace tests (ASan + UBSan)
+        run: sudo scripts/run.sh .venv/bin/python -m pytest -q -p no:cacheprovider --l2swd build-asan/l2swd --agentx build-asan/l2sw-agentx tests/
+      - name: measurements
+        run: |
+          mkdir -p results/ci
+          sudo scripts/run.sh python3 tools/reconverge.py build/l2swd results/ci 2
+          sudo scripts/run.sh .venv/bin/python tools/storm.py build/l2swd results/ci 2
+          sudo scripts/run.sh .venv/bin/python tools/snmp_scale.py build/l2swd build/l2sw-agentx results/ci
+          { build/mac_bench 20000000; echo; echo "CPU: $(lscpu | sed -n 's/^Model name: *//p'), $(nproc) vCPU, kernel $(uname -r)"; } > results/ci/mac_bench.txt
+          for f in results/ci/*.txt; do { echo "### $f"; echo '```'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: results/

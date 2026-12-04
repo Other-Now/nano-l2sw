@@ -1,0 +1,10 @@
+Broadcast storm: one broadcast from h1, copies counted at h3 over 2 s
+
+nano    stp=off  frames at h3: median     67629  runs [69871, 67629, 61566]  (idle-window frames [0, 0, 0])
+nano    stp=on   frames at h3: median         3  runs [3, 2, 3]  (idle-window frames [2, 2, 2])
+kernel  stp=off  frames at h3: median    281763  runs [281763, 284642, 280054]  (idle-window frames [0, 0, 0])
+kernel  stp=on   frames at h3: median         2  runs [3, 2, 2]  (idle-window frames [2, 2, 2])
+
+nano = sw1, sw2 are l2swd and sw3 is a kernel bridge; kernel = three kernel bridges.
+Storm rate is bounded by how fast the bridges forward, so the nano ring storms ~15x slower than
+the all-kernel one; both are unbounded (the count keeps growing until the loop is broken).

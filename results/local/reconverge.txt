@@ -1,0 +1,18 @@
+STP reconvergence: outage on a 1 kHz UDP stream
+outage = probes lost x 1 ms (robust to Python scheduling jitter); largest arrival gap shown too
+timers hello 1 s / max age 6 s / forward delay 4 s; sw3 = kernel bridge, root
+bridges = 'nano': sw1, sw2 are l2swd; 'kernel': all three are Linux bridges
+
+scenario     bridges   median_ms  lost_ms_per_run          max_gap_ms
+direct       nano           8001  [8001, 8001, 8001]       [8002.3, 8001.9, 8002.2]
+direct       kernel         8273  [8166, 8313, 8273]       [8167.0, 8313.9, 8274.1]
+indirect     nano          13108  [13269, 13108, 12777]    [13270.5, 13109.2, 12778.2]
+indirect     kernel        12565  [12565, 12441, 13826]    [12566.0, 12446.5, 13827.2]
+direct+fast  nano              0  [0, 1, 0]                [4.6, 4.6, 4.7]
+
+raw (gaps: [ms after cut, gap ms, seq jump]):
+direct nano [{"received": 13990, "lost": 8001, "max_gap_ms": 8002.3, "gaps": [[3, 8002.3, 8002], [15716, 25.0, 1], [15842, 21.0, 1], [16096, 49.3, 1], [17664, 24.7, 1]], "gap_end_after_cut_ms": 8005.5}, {"received": 13949, "lost": 8001, "max_gap_ms": 8001.9, "gaps": [[5, 8001.9, 8002]], "gap_end_after_cut_ms": 8007.2}, {"received": 13944, "lost": 8001, "max_gap_ms": 8002.2, "gaps": [[6, 8002.2, 8002]], "gap_end_after_cut_ms": 8007.8}]
+direct kernel [{"received": 13759, "lost": 8166, "max_gap_ms": 8167.0, "gaps": [[5, 8167.0, 8167]], "gap_end_after_cut_ms": 8172.2}, {"received": 13587, "lost": 8313, "max_gap_ms": 8313.9, "gaps": [[4, 8313.9, 8314], [9605, 28.6, 1], [16697, 20.2, 1], [17686, 21.4, 1]], "gap_end_after_cut_ms": 8318.3}, {"received": 13679, "lost": 8273, "max_gap_ms": 8274.1, "gaps": [[5, 8274.1, 8274]], "gap_end_after_cut_ms": 8278.6}]
+indirect nano [{"received": 8647, "lost": 13269, "max_gap_ms": 13270.5, "gaps": [[3, 13270.5, 13270]], "gap_end_after_cut_ms": 13273.6}, {"received": 8841, "lost": 13108, "max_gap_ms": 13109.2, "gaps": [[4, 13109.2, 13109]], "gap_end_after_cut_ms": 13113.3}, {"received": 9164, "lost": 12777, "max_gap_ms": 12778.2, "gaps": [[5, 12778.2, 12778]], "gap_end_after_cut_ms": 12783.2}]
+indirect kernel [{"received": 9303, "lost": 12565, "max_gap_ms": 12566.0, "gaps": [[-1478, 69.8, 1], [6, 12566.0, 12566], [17694, 22.1, 1], [18653, 26.8, 1]], "gap_end_after_cut_ms": 12572.1}, {"received": 9521, "lost": 12441, "max_gap_ms": 12446.5, "gaps": [[4, 12446.5, 12442], [14524, 30.2, 1], [14569, 23.2, 1], [14601, 24.5, 1], [14652, 30.9, 1], [15858, 58.8, 1], [16218, 21.4, 1], [16373, 36.8, 1], [17747, 20.1, 1]], "gap_end_after_cut_ms": 12450.5}, {"received": 8135, "lost": 13826, "max_gap_ms": 13827.2, "gaps": [[3, 13827.2, 13827]], "gap_end_after_cut_ms": 13830.7}]
+direct+fast nano [{"received": 5880, "lost": 0, "max_gap_ms": 4.6, "gaps": [], "gap_end_after_cut_ms": 3044.9}, {"received": 5975, "lost": 1, "max_gap_ms": 4.6, "gaps": [], "gap_end_after_cut_ms": 353.7}, {"received": 5981, "lost": 0, "max_gap_ms": 4.7, "gaps": [], "gap_end_after_cut_ms": -993.4}]

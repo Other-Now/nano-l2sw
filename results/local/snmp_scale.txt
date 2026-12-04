@@ -1,0 +1,8 @@
+SNMP walk of dot1dTpFdbTable.dot1dTpFdbPort (snmpbulkwalk -Cr50, v2c, loopback)
+
+ fdb_entries  rows_walked   walk_ms  us_per_row
+         100          100        26       261.2
+        1000         1000       111       111.4
+       10000        10000      1177       117.7
+
+best of 3. The subagent rebuilds its whole OID map from the switch at most every 500 ms.
